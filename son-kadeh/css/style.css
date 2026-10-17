@@ -1,0 +1,508 @@
+/* Son Kadeh — The Last Glass
+   Pixel art visual novel / cocktail game
+   Palette: warm amber (#f4a261, #e76f51) & deep plum (#4a0e4e, #2d1b33) */
+:root {
+  --bg: #1b0a1f;
+  --panel: #2d1b33;
+  --panel-alt: #3a2444;
+  --border: #4a0e4e;
+  --accent: #f4a261;
+  --accent-dark: #e76f51;
+  --text: #f0e6d2;
+  --text-dim: #b8a0a0;
+  --success: #8ecae6;
+  --warn: #ffb703;
+  --font: 'VT323', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.45;
+  overflow: hidden;
+  touch-action: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas#game {
+  display: block;
+  background: #0f0512;
+  image-rendering: pixelated;
+  cursor: none;
+  max-width: 100%;
+  max-height: 85vh;
+  box-shadow: 0 0 40px rgba(74, 14, 78, 0.6);
+}
+
+/* ---- Overlays ---- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+  z-index: 40;
+  padding: 1rem;
+}
+
+.overlay.hidden { display: none; }
+
+.unlock-card,
+.dialogue-box,
+.settings-card,
+.ending-card,
+.notebook-wrap,
+.prep-grid {
+  image-rendering: pixelated;
+}
+
+.unlock-card,
+.dialogue-box,
+.settings-card,
+.ending-card,
+.notebook-wrap {
+  background: var(--panel);
+  border: 4px solid var(--border);
+  box-shadow: 0 8px 0 rgba(0,0,0,0.6);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.unlock-card {
+  padding: 2.5rem 2rem;
+  max-width: 420px;
+  text-align: center;
+  border-radius: 0;
+}
+
+.unlock-card h1 {
+  font-size: 2.2rem;
+  margin: 0 0 0.75rem;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.unlock-card p {
+  margin: 0 0 1.75rem;
+  color: var(--text-dim);
+  font-size: 1.1rem;
+}
+/* ---- Dialogue ---- */
+.dialogue-box {
+  width: min(92vw, 760px);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  border-radius: 0;
+}
+
+.dialogue-box .speaker {
+  font-size: 1.35rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.25rem;
+  display: inline-block;
+}
+
+.dialogue-box .text {
+  font-size: 1.5rem;
+  min-height: 3.2rem;
+  margin-bottom: 1rem;
+  white-space: pre-wrap;
+}
+
+.dialogue-box .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.dialogue-box .choices button {
+  font-family: var(--font);
+  font-size: 1.25rem;
+  background: var(--panel-alt);
+  border: 2px solid var(--border);
+  color: var(--text);
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.dialogue-box .choices button:hover {
+  border-color: var(--accent);
+  background: #3a2e44;
+}
+
+.dialogue-box .choices button:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dialogue-box .hint {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+/* ---- Preparation ---- */
+.prep-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  color: var(--text-dim);
+}
+
+.prep-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 0.6rem;
+  max-width: 560px;
+  margin: 0 auto 1rem;
+  aspect-ratio: 16 / 9;
+}
+
+.prep-grid .panel {
+  background: #0f0512;
+  border: 3px solid var(--border);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 0.4rem;
+  image-rendering: pixelated;
+}
+
+.prep-grid .panel.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.prep-grid .panel.done {
+  border-color: var(--success);
+  background: #1a2a22;
+}
+
+.prep-grid .panel .label {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  background: rgba(0,0,0,0.6);
+  padding: 1px 4px;
+  border: 1px solid var(--border);
+}
+
+.prep-controls {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.prep-controls > div {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.prep-controls button,
+.prep-grid .panel button {
+  font-family: var(--font);
+  font-size: 1rem;
+  background: var(--panel-alt);
+  border: 2px solid var(--border);
+  color: var(--text);
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.prep-controls button:hover,
+.prep-grid .panel button:hover {
+  border-color: var(--accent);
+  background: #3a2e44;
+}
+
+.prep-controls button.selected {
+  border-color: var(--accent);
+  background: var(--accent-dark);
+  color: #fff;
+}
+
+.prep-notebook {
+  max-width: 560px;
+  margin: 0 auto;
+  border-top: 2px solid var(--border);
+  padding-top: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.prep-notebook h3 {
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.prep-notebook #notebook-content {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-bottom: 0.6rem;
+  min-height: 1.4rem;
+}
+
+.notebook-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.notebook-actions button.small {
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+}
+/* ---- Notebook overlay ---- */
+.notebook-wrap {
+  width: min(94vw, 820px);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 2rem;
+}
+
+.notebook-wrap h2 {
+  font-size: 1.8rem;
+  color: var(--accent);
+  margin: 0 0 1rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.notebook-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+
+.notebook-tabs .tab {
+  font-family: var(--font);
+  font-size: 1.1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+.notebook-tabs .tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab-panel {
+  display: none;
+  animation: fadeIn 0.15s ease;
+}
+
+.tab-panel.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.recipe-card,
+.custom-card {
+  background: var(--panel-alt);
+  border: 2px solid var(--border);
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.recipe-card h4,
+.custom-card h4 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 1.1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.recipe-card .ingredients,
+.custom-card .ingredients {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  margin: 0;
+  font-family: monospace;
+}
+
+.custom-card .ingredients {
+  font-family: var(--font);
+}
+
+.recipe-card .method,
+.custom-card .method {
+  font-size: 0.9rem;
+  color: var(--text);
+  margin: 0;
+}
+
+.delete-btn {
+  font-family: var(--font);
+  font-size: 0.8rem;
+  background: transparent;
+  border: 1px solid #6b1a1a;
+  color: #e88;
+  padding: 2px 6px;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.delete-btn:hover { background: #6b1a1a; color: #fff; }
+
+/* ---- Settings ---- */
+.settings-card {
+  padding: 2rem;
+  max-width: 460px;
+  text-align: center;
+}
+
+.settings-card h2 {
+  font-size: 1.7rem;
+  color: var(--accent);
+  margin: 0 0 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+  font-size: 1.1rem;
+}
+
+.setting-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.setting-row input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+}
+
+.setting-actions {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+  margin-top: 1.6rem;
+}
+
+/* ---- Ending ---- */
+.ending-card {
+  padding: 2.5rem 2rem;
+  max-width: 520px;
+  text-align: center;
+}
+
+.ending-card h1 {
+  font-size: 2.4rem;
+  color: var(--accent);
+  margin: 0 0 1rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.ending-card p {
+  font-size: 1.4rem;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 1.8rem;
+}
+
+/* ---- Generic buttons ---- */
+.btn {
+  font-family: var(--font);
+  font-size: 1.1rem;
+  background: var(--panel-alt);
+  border: 2px solid var(--border);
+  color: var(--text);
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+}
+
+.btn:hover { border-color: var(--accent); background: #3a2e44; }
+.btn:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.ghost { background: transparent; }
+
+/* ---- Scrollbar (pixel-ish) ---- */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-dark); }
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.hidden { display: none !important; }
+
+/* ---- Accessibility ---- */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0);
+  border: 0;
+}
+
+*:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* ---- Game controls (floating, below canvas) ---- */
+.game-controls {
+  margin-top: 0.75rem;
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+

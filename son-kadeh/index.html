@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Son Kadeh — The Last Glass</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Audio unlock overlay (required by browsers before AudioContext starts) -->
+  <div id="audio-unlock" class="overlay hidden">
+    <div class="unlock-card">
+      <h1>Son Kadeh</h1>
+      <p>Kulağı straight et — yağmur, kapı, buz ve bardaç sesleriyle beraber.</p>
+      <button id="unlock-btn" class="btn">Geceyi Başlat</button>
+    </div>
+  </div>
+
+  <!-- Main game canvas -->
+  <canvas id="game" width="640" height="360" tabindex="0" aria-label="Son Kadeh oyun ekranı"></canvas>
+  <div id="game-controls" class="game-controls">
+    <button id="nb-open-btn" class="btn" title="Kokteyl Defteri">📒 Defter</button>
+    <button id="settings-open-btn" class="btn" title="Ayarlar">⚙️</button>
+  </div>
+
+  <!-- Dialogue overlay -->
+  <div id="dialogue" class="overlay hidden">
+    <div class="dialogue-box">
+      <div class="speaker" id="d-speaker"></div>
+      <div class="text" id="d-text"></div>
+      <div class="choices" id="d-choices"></div>
+      <div class="hint" id="d-hint">[BOŞLUK / Z] İlerle &nbsp;|&nbsp; [1-4] Seç &nbsp;|&nbsp; [ESC] Ayarlar</div>
+    </div>
+  </div>
+
+  <!-- Cocktail preparation overlay (six-panel 2x3) -->
+  <div id="prep" class="overlay hidden">
+    <div class="prep-header">
+      <span id="prep-order">Sipariş: —</span>
+      <span id="prep-panel">Panel 1 / 6</span>
+      <button id="prep-abort" class="btn ghost">İptal</button>
+    </div>
+    <div class="prep-grid" id="prep-grid">
+      <!-- 6 panels injected by JS -->
+    </div>
+    <div class="prep-controls">
+      <div id="prep-tools"></div>
+      <div id="prep-bottles"></div>
+    </div>
+    <div class="prep-notebook" id="prep-notebook">
+      <h3>Defter</h3>
+      <div id="notebook-content"></div>
+      <div class="notebook-actions">
+        <button id="nb-name" class="btn small">İsimlendir</button>
+        <button id="nb-save" class="btn small">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notebook / recipe book overlay -->
+  <div id="notebook" class="overlay hidden">
+    <div class="notebook-wrap">
+      <h2>Kokteyl Defteri</h2>
+      <div class="notebook-tabs">
+        <button class="tab active" data-tab="recipes">Reçeteler</button>
+        <button class="tab" data-tab="custom">Kendimixing</button>
+      </div>
+      <div class="tab-panel active" id="panel-recipes"></div>
+      <div class="tab-panel" id="panel-custom"></div>
+      <button id="nb-close" class="btn">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Settings overlay -->
+  <div id="settings" class="overlay hidden">
+    <div class="settings-card">
+      <h2>Ayarlar</h2>
+      <label class="setting-row">
+        <span>Müzik / SES</span>
+        <input type="range" id="sfx-volume" min="0" max="1" step="0.1" value="0.7" />
+      </label>
+      <label class="setting-row">
+        <span>Metin Hızı</span>
+        <input type="range" id="text-speed" min="1" max="5" step="1" value="3" />
+      </label>
+      <label class="setting-row">
+        <span>Az Hareket (Reduced Motion)</span>
+        <input type="checkbox" id="reduced-motion" />
+      </label>
+      <label class="setting-row">
+        <span>Otomatik Kaydet</span>
+        <input type="checkbox" id="autosave" checked />
+      </label>
+      <div class="setting-actions">
+        <button id="settings-close" class="btn">Kapat ve Devam Et</button>
+        <button id="settings-reset" class="btn ghost">Kaydı Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ending screen -->
+  <div id="ending" class="overlay hidden">
+    <div class="ending-card">
+      <h1 id="ending-title">Son</h1>
+      <p id="ending-text"></p>
+      <button id="ending-restart" class="btn">Baştan Başla</button>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/game-state.js"></script>
+  <script src="js/cocktails.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/dialogue-engine.js"></script>
+  <script src="js/preparation.js"></script>
+  <script src="js/notebook.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
